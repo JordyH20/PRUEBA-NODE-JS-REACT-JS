@@ -1,61 +1,57 @@
 import { pool } from "../config/db";
 import bcrypt from "bcrypt";
 import { generateEmail } from "../utils/generateEmails";
-import {
-  validateUsername,
-  validatePassword,
-  validateIdentification,
-} from "../utils/validators";
+import { validateUsername, validatePassword, validateIdentification} from "../utils/validators";
 
-export const createUser = async (data: any) => {
-  const { nombres, apellidos, identificacion, username, password, role_id } =
-    data;
+    export const createUser = async (data: any) => {
+      const { nombres, apellidos, identificacion, username, password, role_id } =
+        data;
 
-  // VALIDACIONES
-  if (!validateUsername(username)) {
-    throw new Error("Username inválido");
-  }
+      // VALIDACIONES
+      if (!validateUsername(username)) {
+        throw new Error("Username inválido");
+      }
 
-  if (!validatePassword(password)) {
-    throw new Error("Password inválido");
-  }
+      if (!validatePassword(password)) {
+        throw new Error("Password inválido");
+      }
 
-  if (!validateIdentification(identificacion)) {
-    throw new Error("Identificación inválida");
-  }
+      if (!validateIdentification(identificacion)) {
+        throw new Error("Identificación inválida");
+      }
 
-  // Verificar duplicado username
-  const userExists = await pool.query(
-    "SELECT * FROM users WHERE username = $1",
-    [username]
-  );
+      // Verificar duplicado username
+      const userExists = await pool.query(
+          "SELECT * FROM users WHERE username = $1",
+          [username]
+      );
 
-  if (userExists.rows.length > 0) {
-    throw new Error("Username ya existe");
-  }
+      if (userExists.rows.length > 0) {
+          throw new Error("Username ya existe");
+      }
 
-  // Generar email
-  const email = await generateEmail(nombres, apellidos, pool);
+      // Generar email
+      const email = await generateEmail(nombres, apellidos, pool);
 
-  // Encriptar password
-  const hashedPassword = await bcrypt.hash(password, 10);
+      // Encriptar password
+      const hashedPassword = await bcrypt.hash(password, 10);
 
-  // Insertar
-  const result = await pool.query(
-    `INSERT INTO users 
-    (nombres, apellidos, identificacion, username, email, password, role_id)
-    VALUES ($1,$2,$3,$4,$5,$6,$7)
-    RETURNING *`,
-    [
-      nombres,
-      apellidos,
-      identificacion,
-      username,
-      email,
-      hashedPassword,
-      role_id,
-    ]
-  );
+      // Insertar
+      const result = await pool.query(
+        `INSERT INTO users 
+        (nombres, apellidos, identificacion, username, email, password, role_id)
+        VALUES ($1,$2,$3,$4,$5,$6,$7)
+        RETURNING *`,
+          [
+            nombres,
+            apellidos,
+            identificacion,
+            username,
+            email,
+            hashedPassword,
+            role_id,
+          ]
+      );
 
-  return result.rows[0];
-};
+      return result.rows[0];
+    };
